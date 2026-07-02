@@ -817,7 +817,6 @@ export default {
       this.loading = true;
       this.error = null;
       try {
-        this.persistCurrentBranch();
         await this.loadTree();
       } catch (e) {
         this.error = e.message;
@@ -826,7 +825,6 @@ export default {
       }
     },
     async loadTree() {
-      this.persistCurrentBranch();
       const ref = await datahubFetch(this.owner, this.repo, `/refs/${this.currentBranch}`);
       const commitHash = ref.target_hash;
       this.commitHash = commitHash;
@@ -1300,17 +1298,6 @@ export default {
         if (this.refs.some((ref) => ref.name === candidate)) return candidate;
       }
       return this.refs[0]?.name || '';
-    },
-    persistCurrentBranch() {
-      if (!this.currentBranch) return;
-      const branch = this.branchName(this.currentBranch);
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('branch', branch);
-        window.history?.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
-      } catch {
-        // Ignore non-browser or locked history environments.
-      }
     },
     branchRefFromName(branch) {
       const cleanBranch = String(branch || '').trim().replace(/^heads\//, '');

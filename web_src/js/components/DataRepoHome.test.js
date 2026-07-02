@@ -125,11 +125,11 @@ test('defaults to the repository main branch instead of the last locally selecte
   await vi.waitFor(() => expect(wrapper.vm.currentBranch).toBe('heads/main'));
 
   expect(datahubFetch).not.toHaveBeenCalledWith('alice', 'dataset', '/refs/heads/feature/sft-refresh');
-  expect(window.location.search).toBe('?branch=main');
+  expect(window.location.search).toBe('');
   window.history.pushState({}, '', '/');
 });
 
-test('keeps the selected data branch in the URL when switching branches', async () => {
+test('keeps the repository URL on the root path when switching branches', async () => {
   window.history.pushState({}, '', '/alice/dataset');
   datahubFetch.mockImplementation(async (owner, repo, path) => {
     if (path === '/refs') {
@@ -161,7 +161,7 @@ test('keeps the selected data branch in the URL when switching branches', async 
   await wrapper.find('select[aria-label="Branch"]').setValue('heads/review/safety');
   await vi.waitFor(() => expect(wrapper.vm.commitHash).toBe('reviewcommit'));
 
-  expect(window.location.search).toBe('?branch=review%2Fsafety');
+  expect(window.location.search).toBe('');
   window.history.pushState({}, '', '/');
 });
 
